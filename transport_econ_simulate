@@ -1,0 +1,571 @@
+!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Boeing 737-800 Cabin Configurator — Nok Air DMK–DEL</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f7f6f2;
+    --surface: #ffffff;
+    --surface2: #f1efe8;
+    --border: rgba(0,0,0,0.12);
+    --border2: rgba(0,0,0,0.22);
+    --text: #1a1a18;
+    --text2: #5f5e5a;
+    --text3: #9c9a92;
+    --blue-fill: #B5D4F4;
+    --blue-stroke: #185FA5;
+    --blue-text: #0C447C;
+    --blue-dark: #E6F1FB;
+    --green-fill: #EAF3DE;
+    --green-stroke: #3B6D11;
+    --green-text: #27500A;
+    --gray-fill: #F1EFE8;
+    --gray-stroke: #B4B2A9;
+  }
+
+  body {
+    font-family: 'Georgia', serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 32px 20px;
+  }
+
+  .container {
+    max-width: 860px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 24px;
+    align-items: start;
+  }
+
+  .header {
+    grid-column: 1 / -1;
+    margin-bottom: 4px;
+  }
+
+  .header h1 {
+    font-size: 22px;
+    font-weight: normal;
+    letter-spacing: -0.3px;
+    color: var(--text);
+  }
+
+  .header p {
+    font-size: 13px;
+    color: var(--text2);
+    margin-top: 4px;
+    font-family: 'Courier New', monospace;
+    letter-spacing: 0.3px;
+  }
+
+  .divider {
+    grid-column: 1 / -1;
+    height: 0.5px;
+    background: var(--border2);
+    margin-bottom: 4px;
+  }
+
+  /* Left panel */
+  .left-panel { display: flex; flex-direction: column; gap: 16px; }
+
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .met {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+
+  .met-l {
+    font-size: 11px;
+    color: var(--text3);
+    font-family: 'Courier New', monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+  }
+
+  .met-v {
+    font-size: 26px;
+    font-weight: normal;
+    color: var(--text);
+    line-height: 1;
+  }
+
+  .met-v.blue { color: var(--blue-text); }
+  .met-v.green { color: var(--green-text); }
+
+  .total-bar {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .total-bar-label {
+    font-size: 12px;
+    color: var(--text2);
+    font-family: 'Courier New', monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .total-bar-val {
+    font-size: 28px;
+    color: var(--text);
+    font-weight: normal;
+  }
+
+  .total-bar-max {
+    font-size: 12px;
+    color: var(--text3);
+    font-family: 'Courier New', monospace;
+  }
+
+  /* Slider control */
+  .ctrl-section {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+  }
+
+  .ctrl-section label {
+    display: block;
+    font-size: 12px;
+    color: var(--text2);
+    font-family: 'Courier New', monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 10px;
+  }
+
+  .ctrl-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  input[type=range] {
+    flex: 1;
+    height: 4px;
+    -webkit-appearance: none;
+    appearance: none;
+    background: var(--border2);
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--blue-text);
+    cursor: pointer;
+    border: 2px solid white;
+    box-shadow: 0 0 0 1px var(--blue-stroke);
+  }
+
+  .ctrl-val {
+    font-size: 20px;
+    font-weight: normal;
+    color: var(--blue-text);
+    min-width: 24px;
+    text-align: right;
+    font-family: 'Courier New', monospace;
+  }
+
+  /* Legend */
+  .legend {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .leg-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--text2);
+    font-family: 'Courier New', monospace;
+  }
+
+  .leg-box {
+    width: 16px;
+    height: 12px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  /* Pitch comparison */
+  .pitch-section {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+  }
+
+  .section-title {
+    font-size: 11px;
+    color: var(--text3);
+    font-family: 'Courier New', monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 12px;
+  }
+
+  .pitch-bars { display: flex; flex-direction: column; gap: 7px; }
+
+  .pitch-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .pitch-name {
+    font-size: 11px;
+    color: var(--text2);
+    min-width: 120px;
+    font-family: 'Courier New', monospace;
+  }
+
+  .pitch-name.active { color: var(--blue-text); font-weight: bold; }
+
+  .pitch-track {
+    flex: 1;
+    height: 7px;
+    background: var(--surface2);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .pitch-fill { height: 100%; border-radius: 3px; }
+
+  .pitch-num {
+    font-size: 11px;
+    font-family: 'Courier New', monospace;
+    min-width: 30px;
+    text-align: right;
+    color: var(--text2);
+  }
+
+  .pitch-num.active { color: var(--blue-text); }
+
+  /* Spec table */
+  .spec-section {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+  }
+
+  .spec-table { width: 100%; font-size: 12px; border-collapse: collapse; }
+  .spec-table tr { border-bottom: 0.5px solid var(--border); }
+  .spec-table tr:last-child { border-bottom: none; }
+  .spec-table td { padding: 7px 0; font-family: 'Courier New', monospace; }
+  .spec-table td:first-child { color: var(--text3); }
+  .spec-table td:last-child { text-align: right; color: var(--text); font-weight: bold; }
+  .spec-table td.blue { color: var(--blue-text); }
+
+  /* Right panel — cabin svg */
+  .right-panel {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .right-panel .section-title { align-self: flex-start; }
+
+  #cabin-svg { display: block; }
+
+  /* Footer */
+  .footer {
+    grid-column: 1 / -1;
+    font-size: 11px;
+    color: var(--text3);
+    font-family: 'Courier New', monospace;
+    text-align: center;
+    padding-top: 8px;
+    border-top: 0.5px solid var(--border);
+    margin-top: 8px;
+  }
+
+  @media (max-width: 680px) {
+    .container { grid-template-columns: 1fr; }
+    .header { grid-column: 1; }
+    .divider { grid-column: 1; }
+    .footer { grid-column: 1; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <h1>Boeing 737-800 — Cabin Configurator</h1>
+    <p>Nok Air (DD) &nbsp;·&nbsp; DMK–DEL route planning &nbsp;·&nbsp; 3-3 abreast layout</p>
+  </div>
+  <div class="divider"></div>
+
+  <!-- Left panel -->
+  <div class="left-panel">
+
+    <div class="metrics">
+      <div class="met">
+        <div class="met-l">Eco Plus rows</div>
+        <div class="met-v blue" id="m-ep-rows">4</div>
+      </div>
+      <div class="met">
+        <div class="met-l">Eco Plus seats</div>
+        <div class="met-v blue" id="m-ep-seats">24</div>
+      </div>
+      <div class="met">
+        <div class="met-l">Economy rows</div>
+        <div class="met-v green" id="m-eco-rows">24</div>
+      </div>
+      <div class="met">
+        <div class="met-l">Economy seats</div>
+        <div class="met-v green" id="m-eco-seats">144</div>
+      </div>
+    </div>
+
+    <div class="total-bar">
+      <span class="total-bar-label">Total seats</span>
+      <span class="total-bar-val" id="m-total">168</span>
+      <span class="total-bar-max">max cert. 189</span>
+    </div>
+
+    <div class="ctrl-section">
+      <label>Economy Plus rows</label>
+      <div class="ctrl-row">
+        <input type="range" id="ep-slider" min="0" max="10" value="4" step="1">
+        <span class="ctrl-val" id="ep-val">4</span>
+      </div>
+    </div>
+
+    <div class="legend">
+      <div class="leg-item">
+        <div class="leg-box" style="background:#B5D4F4;border:1px solid #185FA5"></div>
+        Economy Plus — 34" pitch
+      </div>
+      <div class="leg-item">
+        <div class="leg-box" style="background:#EAF3DE;border:1px solid #3B6D11"></div>
+        Economy — 30" pitch
+      </div>
+      <div class="leg-item">
+        <div class="leg-box" style="background:#F1EFE8;border:1px solid #B4B2A9"></div>
+        Galley / exit row
+      </div>
+      <div class="leg-item">
+        <div class="leg-box" style="background:transparent;border:1px dashed #B4B2A9"></div>
+        Blocked (lavatory)
+      </div>
+    </div>
+
+    <div class="pitch-section">
+      <div class="section-title">Pitch benchmark</div>
+      <div class="pitch-bars">
+        <div class="pitch-bar-row">
+          <span class="pitch-name active">Nok Eco Plus ★</span>
+          <div class="pitch-track"><div class="pitch-fill" style="width:80%;background:#378ADD"></div></div>
+          <span class="pitch-num active">34"</span>
+        </div>
+        <div class="pitch-bar-row">
+          <span class="pitch-name">Thai AirAsia Hot Seat</span>
+          <div class="pitch-track"><div class="pitch-fill" style="width:82%;background:#B5D4F4"></div></div>
+          <span class="pitch-num">34–36"</span>
+        </div>
+        <div class="pitch-bar-row">
+          <span class="pitch-name">IndiGo XL Seat</span>
+          <div class="pitch-track"><div class="pitch-fill" style="width:78%;background:#C0DD97"></div></div>
+          <span class="pitch-num">33–34"</span>
+        </div>
+        <div class="pitch-bar-row">
+          <span class="pitch-name">SpiceJet SpiceMax</span>
+          <div class="pitch-track"><div class="pitch-fill" style="width:78%;background:#C0DD97"></div></div>
+          <span class="pitch-num">34"</span>
+        </div>
+        <div class="pitch-bar-row">
+          <span class="pitch-name">IndiGo Economy</span>
+          <div class="pitch-track"><div class="pitch-fill" style="width:70%;background:#D3D1C7"></div></div>
+          <span class="pitch-num">31"</span>
+        </div>
+        <div class="pitch-bar-row">
+          <span class="pitch-name">Nok Economy</span>
+          <div class="pitch-track"><div class="pitch-fill" style="width:67%;background:#EAF3DE;border:0.5px solid #3B6D11"></div></div>
+          <span class="pitch-num">30"</span>
+        </div>
+        <div class="pitch-bar-row">
+          <span class="pitch-name">Nok domestic (current)</span>
+          <div class="pitch-track"><div class="pitch-fill" style="width:62%;background:#F1EFE8;border:0.5px solid #B4B2A9"></div></div>
+          <span class="pitch-num">29"</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="spec-section">
+      <div class="section-title">Recommended specs</div>
+      <table class="spec-table">
+        <tr><td>Eco Plus pitch</td><td class="blue">34 in (86 cm)</td></tr>
+        <tr><td>Economy pitch</td><td>30 in (76 cm)</td></tr>
+        <tr><td>Seat width (both)</td><td>17.2 in (44 cm)</td></tr>
+        <tr><td>Eco Plus recline</td><td class="blue">4 in (10 cm)</td></tr>
+        <tr><td>Economy recline</td><td>3 in (7.5 cm)</td></tr>
+        <tr><td>Configuration</td><td>3-3 abreast</td></tr>
+        <tr><td>Aircraft</td><td>B737-800</td></tr>
+        <tr><td>Route</td><td>DMK–DEL</td></tr>
+        <tr><td>Block time</td><td>~4h 30m</td></tr>
+      </table>
+    </div>
+
+  </div>
+
+  <!-- Right panel — cabin map -->
+  <div class="right-panel">
+    <div class="section-title">Cabin map — seat view</div>
+    <svg id="cabin-svg" viewBox="0 0 300 700" width="268" xmlns="http://www.w3.org/2000/svg"
+         style="font-family:'Courier New',monospace"></svg>
+  </div>
+
+  <div class="footer">
+    Boeing 737-800 · IATA: 738 · Max certified: 189 seats · Nok Air (DD/NOK) · DMK Don Mueang · DEL Indira Gandhi Intl
+  </div>
+
+</div>
+
+<script>
+const TOTAL_ROWS = 28;
+const SW = 15, SH = 12, GAP = 2, AISLE = 10;
+const ROW_H = SH + GAP + 2;
+const TOP_PAD = 48, LEFT_PAD = 32;
+const SVG_W = 300;
+
+function getExitRows(epRows) {
+  return [0, epRows > 0 ? epRows : -1, 14, TOTAL_ROWS - 1]
+    .filter((v, i, a) => v >= 0 && a.indexOf(v) === i);
+}
+
+function drawCabin(epRows) {
+  const svg = document.getElementById('cabin-svg');
+  const exitRows = getExitRows(epRows);
+  const totalH = TOP_PAD + TOTAL_ROWS * ROW_H + 50;
+  svg.setAttribute('viewBox', `0 0 ${SVG_W} ${totalH}`);
+  svg.setAttribute('height', totalH);
+
+  const COLS_LEFT = 3, COLS_RIGHT = 3;
+  const bodyW = COLS_LEFT * (SW + GAP) - GAP + AISLE + COLS_RIGHT * (SW + GAP) - GAP + 24;
+  const bodyX = (SVG_W - bodyW) / 2;
+
+  let html = '';
+
+  html += `<rect x="${bodyX}" y="${TOP_PAD - 12}" width="${bodyW}" height="${totalH - TOP_PAD - 8}"
+    rx="16" fill="none" stroke="#c8c6be" stroke-width="1"/>`;
+
+  html += `<text x="${SVG_W/2}" y="18" text-anchor="middle"
+    font-size="11" fill="#1a1a18" font-weight="bold">B737-800</text>`;
+  html += `<text x="${SVG_W/2}" y="32" text-anchor="middle"
+    font-size="9" fill="#9c9a92">Nok Air · DMK–DEL</text>`;
+
+  const colOffsets = [];
+  let cx = bodyX + 12;
+  for (let c = 0; c < COLS_LEFT; c++) { colOffsets.push(cx); cx += SW + GAP; }
+  cx += AISLE;
+  for (let c = 0; c < COLS_RIGHT; c++) { colOffsets.push(cx); cx += SW + GAP; }
+
+  const colLabels = ['A','B','C','D','E','F'];
+  colLabels.forEach((lbl, i) => {
+    html += `<text x="${colOffsets[i] + SW/2}" y="${TOP_PAD - 16}" text-anchor="middle"
+      font-size="8" fill="#9c9a92">${lbl}</text>`;
+  });
+
+  const aisleX = bodyX + 12 + COLS_LEFT * (SW + GAP) - GAP + AISLE / 2;
+  html += `<line x1="${aisleX}" y1="${TOP_PAD - 10}" x2="${aisleX}"
+    y2="${TOP_PAD + TOTAL_ROWS * ROW_H}" stroke="#e8e6e0" stroke-width="0.5" stroke-dasharray="3,3"/>`;
+
+  for (let r = 0; r < TOTAL_ROWS; r++) {
+    const ry = TOP_PAD + r * ROW_H;
+    const isExit = exitRows.includes(r);
+    const isEP = epRows > 0 && r < epRows;
+    const rowNum = r + 1;
+
+    html += `<text x="${bodyX - 4}" y="${ry + SH - 2}" text-anchor="end"
+      font-size="8" fill="#c8c6be">${rowNum}</text>`;
+
+    if (isExit) {
+      html += `<rect x="${bodyX + 2}" y="${ry - 1}" width="${bodyW - 4}" height="${SH + 2}"
+        rx="2" fill="#F1EFE8" stroke="#B4B2A9" stroke-width="0.5"/>`;
+      const exitLabel = r === 0 ? 'fwd galley' : r === 14 ? 'over-wing exit' : r === TOTAL_ROWS - 1 ? 'rear galley' : 'boundary';
+      html += `<text x="${SVG_W/2}" y="${ry + SH - 2}" text-anchor="middle"
+        font-size="7" fill="#888780">${exitLabel}</text>`;
+      continue;
+    }
+
+    const fillColor = isEP ? '#B5D4F4' : '#EAF3DE';
+    const strokeColor = isEP ? '#185FA5' : '#3B6D11';
+
+    for (let ci = 0; ci < 6; ci++) {
+      const isLav = r >= TOTAL_ROWS - 3 && (ci === 0 || ci === 5);
+      const sx = colOffsets[ci];
+      if (isLav) {
+        html += `<rect x="${sx}" y="${ry}" width="${SW}" height="${SH}" rx="2"
+          fill="transparent" stroke="#B4B2A9" stroke-width="0.5" stroke-dasharray="3,2"/>`;
+      } else {
+        html += `<rect x="${sx}" y="${ry}" width="${SW}" height="${SH}" rx="2"
+          fill="${fillColor}" stroke="${strokeColor}" stroke-width="0.5"/>`;
+      }
+    }
+  }
+
+  svg.innerHTML = html;
+}
+
+function updateMetrics(epRows) {
+  const exitRows = getExitRows(epRows);
+  const exitCount = exitRows.length;
+  const dataRows = TOTAL_ROWS - exitCount;
+  const epDataRows = Math.min(epRows, dataRows);
+  const ecoDataRows = dataRows - epDataRows;
+
+  document.getElementById('m-ep-rows').textContent = epDataRows;
+  document.getElementById('m-ep-seats').textContent = epDataRows * 6;
+  document.getElementById('m-eco-rows').textContent = ecoDataRows;
+  document.getElementById('m-eco-seats').textContent = ecoDataRows * 6;
+  document.getElementById('m-total').textContent = (epDataRows + ecoDataRows) * 6;
+}
+
+const slider = document.getElementById('ep-slider');
+const epValEl = document.getElementById('ep-val');
+
+slider.addEventListener('input', () => {
+  const v = parseInt(slider.value);
+  epValEl.textContent = v;
+  drawCabin(v);
+  updateMetrics(v);
+});
+
+drawCabin(4);
+updateMetrics(4);
+</script>
+</body>
+</html>
